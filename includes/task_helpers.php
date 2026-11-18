@@ -133,6 +133,42 @@ function null_if_empty(string $value): ?string
 }
 
 /**
+ * The logged-in user's application for a task, or null if they have not applied.
+ */
+function find_my_application(PDO $pdo, int $taskId, int $userId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, status, applied_at FROM applications WHERE task_id = :task_id AND applicant_id = :user_id'
+    );
+    $stmt->execute(['task_id' => $taskId, 'user_id' => $userId]);
+    $application = $stmt->fetch();
+    return $application === false ? null : $application;
+}
+
+/**
+ * The application rules in one place. Returns the reason the user may NOT
+ * apply for this task, or null if they may apply.
+ * Used by Task Details (to decide whether to show the Apply button) and by
+ * apply.php (to enforce the rules on the server).
+ */
+function application_blocked_reason(PDO $pdo, array $task, int $userId): ?string
+{
+    if ((int) $task['user_id'] === $userId) {
+        return 'You cannot apply for your own task.';
+    }
+    if ($task['status'] !== 'Open') {
+        return 'This task is ' . $task['status'] . ' and is no longer accepting applications.';
+    }
+    if (deadline_has_passed($task)) {
+        return 'The deadline for this task has passed, so it is no longer accepting applications.';
+    }
+    if (find_my_application($pdo, (int) $task['id'], $userId) !== null) {
+        return 'You have already applied for this task.';
+    }
+    return null;
+}
+
+/**
  * Has this task's deadline already passed? (Only meaningful while it is Open.)
  */
 function deadline_has_passed(array $task): bool

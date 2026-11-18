@@ -24,6 +24,10 @@ $isAssignedToMe = $task['assigned_user_id'] !== null && (int) $task['assigned_us
 $isOpen         = $task['status'] === 'Open';
 $deadlinePassed = $isOpen && deadline_has_passed($task);
 
+// For other users: have they already applied, and may they apply now?
+$myApplication = $isOwner ? null : find_my_application($pdo, $taskId, (int) $currentUser['id']);
+$canApply      = !$isOwner && application_blocked_reason($pdo, $task, (int) $currentUser['id']) === null;
+
 $pageTitle  = $task['title'];
 $activePage = $isOwner ? 'my_tasks' : 'browse';
 require __DIR__ . '/../includes/header.php';
@@ -63,7 +67,11 @@ require __DIR__ . '/../includes/header.php';
                     </form>
                 <?php endif; ?>
             </div>
-        <?php elseif ($isOpen && !$deadlinePassed): ?>
+        <?php elseif ($myApplication !== null): ?>
+            <a href="<?= e(url('applications/my_applications.php')) ?>" class="btn btn-secondary">
+                <?= icon('clipboard', 18) ?> View My Applications
+            </a>
+        <?php elseif ($canApply): ?>
             <a href="<?= e(url('applications/apply.php?task_id=' . $taskId)) ?>" class="btn btn-primary btn-lg">
                 <?= icon('plus-box', 18) ?> Apply for this Task
             </a>
@@ -71,7 +79,14 @@ require __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php if ($isAssignedToMe): ?>
+<?php if ($myApplication !== null && !$isAssignedToMe): ?>
+    <div class="notice"><?= icon('send', 20) ?>
+        <span>
+            You applied for this task on <?= e(format_date($myApplication['applied_at'])) ?>.
+            Your application is <?= badge($myApplication['status']) ?>
+        </span>
+    </div>
+<?php elseif ($isAssignedToMe): ?>
     <div class="notice"><?= icon('clock', 20) ?>
         <span>You have been assigned to this task.<?= $task['status'] === 'Done' ? ' It has been marked as Done.' : ' The task owner will mark it as Done when the work is complete.' ?></span>
     </div>

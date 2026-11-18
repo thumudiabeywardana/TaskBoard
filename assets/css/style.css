@@ -728,6 +728,55 @@ select.form-control { cursor: pointer; }
 .action-danger { color: var(--red-700); }
 .table-note { margin-top: 0.85rem; font-size: 0.9rem; color: var(--gray-500); }
 
+/* ---- Apply for a task ---------------------------------------------- */
+.apply-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.5rem;
+    align-items: start;
+}
+.apply-layout form.card { padding: 1.75rem; }
+.apply-summary { background: var(--gray-50); }
+.apply-summary-title { font-size: 1.2rem; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.apply-summary-list { margin: 0; }
+.apply-summary-list div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--gray-200);
+}
+.apply-summary-list dt { color: var(--gray-500); }
+.apply-summary-list dd { margin: 0; font-weight: 600; color: var(--gray-900); text-align: right; }
+
+/* ---- My Applications: status summary ------------------------------- */
+.status-summary { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
+.status-summary span { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; color: var(--gray-900); }
+.action-link .icon { vertical-align: -2px; }
+
+/* ---- Review applications ------------------------------------------- */
+.review-help { margin-bottom: 1.25rem; color: var(--gray-500); }
+.application-list { display: grid; gap: 1rem; }
+.application-card { padding: 1.4rem 1.5rem; }
+.application-card.is-accepted { border-color: #86efac; box-shadow: 0 0 0 3px var(--green-50); }
+.application-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.9rem; }
+.application-who { display: flex; flex-direction: column; flex: 1; min-width: 200px; }
+.application-who strong { font-size: 1.08rem; color: var(--gray-900); }
+.application-who span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.92rem; color: var(--gray-500); overflow-wrap: anywhere; }
+.application-when { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; font-size: 0.88rem; color: var(--gray-500); }
+.application-message {
+    margin: 1rem 0 0;
+    padding: 1rem 1.1rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+}
+.application-actions { margin-top: 1rem; }
+.notice .badge { margin-left: 0.25rem; }
+.page-subtitle a { color: inherit; }
+
 /* ---- Responsive: tablet ------------------------------------------- */
 @media (max-width: 1100px) {
     .stat-grid { grid-template-columns: 1fr 1fr; }
@@ -736,6 +785,8 @@ select.form-control { cursor: pointer; }
 @media (max-width: 1024px) {
     .profile-layout { grid-template-columns: 1fr; }
     .details-layout { grid-template-columns: 1fr; }
+    .apply-layout { grid-template-columns: 1fr; }
+    .apply-summary { order: -1; }
     .details-actions { align-items: flex-start; }
     .button-row { justify-content: flex-start; }
     .profile-forms .card { max-width: none; }
@@ -778,6 +829,9 @@ select.form-control { cursor: pointer; }
     .details-list div { grid-template-columns: 1fr; gap: 0.25rem; }
     .details-actions .btn-lg { width: 100%; }
     .details-actions { width: 100%; }
+    .application-when { align-items: flex-start; }
+    .application-actions .btn, .application-actions form { flex: 1; }
+    .application-actions .btn { width: 100%; }
 }
 
 /* ---- Phones/tablets: tables become a list of cards ----------------- */
