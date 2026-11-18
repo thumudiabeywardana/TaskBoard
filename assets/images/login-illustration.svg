@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" fill="none">
+  <!-- Login illustration: three students with laptops in front of a faculty building.
+       To use the original artwork, export it from Figma as SVG and replace this file
+       (keep the same file name). -->
+
+  <!-- Light-blue slope in the background -->
+  <path d="M0 330V215L520 70V330Z" fill="#1d4f9e"/>
+  <path d="M0 330V255L520 140V330Z" fill="#2563c4" opacity="0.55"/>
+
+  <!-- Building -->
+  <rect x="300" y="40" width="150" height="270" fill="#24519b"/>
+  <g fill="#3b6fc4">
+    <rect x="318" y="62"  width="22" height="22"/><rect x="352" y="62"  width="22" height="22"/><rect x="386" y="62"  width="22" height="22"/><rect x="420" y="62" width="16" height="22"/>
+    <rect x="318" y="100" width="22" height="22"/><rect x="352" y="100" width="22" height="22"/><rect x="386" y="100" width="22" height="22"/><rect x="420" y="100" width="16" height="22"/>
+    <rect x="318" y="138" width="22" height="22"/><rect x="352" y="138" width="22" height="22"/><rect x="386" y="138" width="22" height="22"/><rect x="420" y="138" width="16" height="22"/>
+    <rect x="318" y="176" width="22" height="22"/><rect x="352" y="176" width="22" height="22"/><rect x="386" y="176" width="22" height="22"/><rect x="420" y="176" width="16" height="22"/>
+    <rect x="318" y="214" width="22" height="22"/><rect x="352" y="214" width="22" height="22"/><rect x="386" y="214" width="22" height="22"/>
+  </g>
+  <rect x="260" y="110" width="40" height="200" fill="#1c4488"/>
+
+  <!-- Person 1 (left, blue top) -->
+  <circle cx="72" cy="140" r="22" fill="#f5c7a9"/>
+  <path d="M48 136c0-18 12-28 26-28s24 10 24 22c-8-6-20-8-30-4-6 3-14 6-20 10z" fill="#0b1b3a"/>
+  <path d="M30 300c0-70 20-118 44-118s44 48 44 118z" fill="#1463f3"/>
+  <path d="M96 210l46 44-12 12-48-36z" fill="#1463f3"/>
+
+  <!-- Person 2 (middle, white top) -->
+  <circle cx="188" cy="128" r="22" fill="#f5c7a9"/>
+  <path d="M164 128c0-20 12-30 25-30s25 10 25 30v38c-6 4-14 0-14-8v-24c-8 2-20 2-36-6z" fill="#0b1b3a"/>
+  <path d="M146 300c0-76 18-124 42-124s42 48 42 124z" fill="#f3f6fb"/>
+
+  <!-- Person 3 (right, dark top) -->
+  <circle cx="290" cy="146" r="22" fill="#f5c7a9"/>
+  <path d="M266 144c-2-22 12-34 26-34 16 0 28 12 24 30-8-8-18-10-26-8-8 2-16 8-24 12z" fill="#0b1b3a"/>
+  <path d="M250 300c0-70 18-116 40-116s40 46 40 116z" fill="#13254a"/>
+
+  <!-- Laptops -->
+  <path d="M96 250l70-6 8 46-70 6z" fill="#6aa5ff"/>
+  <circle cx="135" cy="270" r="4" fill="#dbe9ff"/>
+  <path d="M232 252l62 4-6 44-62-4z" fill="#3d5a8c"/>
+
+  <!-- Desk -->
+  <rect x="0" y="300" width="520" height="12" fill="#f4a58a"/>
+  <rect x="0" y="312" width="520" height="18" fill="#0b1b3a"/>
+</svg>

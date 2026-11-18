@@ -1,0 +1,13 @@
+# Apache settings for TaskBoard (XAMPP allows .htaccess files in htdocs).
+
+# Do not show a file listing when a folder has no index.php.
+Options -Indexes
+
+# Block direct browser access to SQL scripts, Markdown files and hidden files
+# such as .htaccess and .gitignore. (These are project files, not web pages.)
+<FilesMatch "\.(sql|md)$|^\.">
+    Require all denied
+</FilesMatch>
+
+# Hide the .git folder (repository history) completely.
+RedirectMatch 404 /\.git

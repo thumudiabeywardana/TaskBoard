@@ -1,0 +1,3 @@
+# Files in includes/ are only include()'d by other PHP files.
+# Browsers must never request them directly.
+Require all denied

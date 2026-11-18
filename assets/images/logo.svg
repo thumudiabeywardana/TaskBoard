@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <!-- TaskBoard logo: rounded board outline with bar-chart columns (as in the Figma design) -->
+  <rect x="2" y="2" width="36" height="36" rx="8" stroke="#4da3ff" stroke-width="3"/>
+  <rect x="11" y="16" width="5" height="14" rx="1.5" fill="#4da3ff"/>
+  <rect x="19" y="22" width="5" height="8" rx="1.5" fill="#4da3ff"/>
+</svg>

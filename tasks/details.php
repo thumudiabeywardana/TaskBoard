@@ -1,0 +1,127 @@
+<?php
+/**
+ * Task Details (Module 3): the READ part of Task CRUD for one task.
+ * Figma: "Task details" (UI Design PDF, page 4).
+ *
+ * Every logged-in user can view any task. What the action buttons show
+ * depends on who is looking:
+ *   - the OWNER sees Edit / Delete (while Open) and Review Applications;
+ *   - OTHER users see "Apply for this Task" while the task is Open.
+ */
+
+require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/task_helpers.php';
+
+$taskId = task_id_from_query();
+$task   = $taskId > 0 ? find_task($pdo, $taskId) : null;
+
+if ($task === null) {
+    show_task_not_found($currentUser);
+}
+
+$isOwner        = (int) $task['user_id'] === (int) $currentUser['id'];
+$isAssignedToMe = $task['assigned_user_id'] !== null && (int) $task['assigned_user_id'] === (int) $currentUser['id'];
+$isOpen         = $task['status'] === 'Open';
+$deadlinePassed = $isOpen && deadline_has_passed($task);
+
+$pageTitle  = $task['title'];
+$activePage = $isOwner ? 'my_tasks' : 'browse';
+require __DIR__ . '/../includes/header.php';
+?>
+
+<a href="<?= e(url($isOwner ? 'tasks/my_tasks.php' : 'tasks/browse.php')) ?>" class="back-link">
+    <?= icon('arrow-left', 16) ?> <?= $isOwner ? 'Back to My Tasks' : 'Back to Tasks' ?>
+</a>
+
+<div class="details-header">
+    <div class="details-heading">
+        <h1 class="page-title"><?= e($task['title']) ?></h1>
+        <p class="details-meta">
+            Posted by
+            <span class="avatar avatar-xs"><?= e(initials($task['poster_name'])) ?></span>
+            <strong><?= e($isOwner ? 'You' : $task['poster_name']) ?></strong>
+            <span class="dot">&middot;</span>
+            <?= icon('calendar', 16) ?> <?= e(format_date($task['created_at'])) ?>
+        </p>
+    </div>
+
+    <div class="details-actions">
+        <?= badge($task['status']) ?>
+
+        <?php if ($isOwner): ?>
+            <div class="button-row">
+                <a href="<?= e(url('applications/review.php?task_id=' . $taskId)) ?>" class="btn btn-primary">
+                    <?= icon('users', 18) ?> Review Applications (<?= (int) $task['application_count'] ?>)
+                </a>
+                <?php if ($isOpen): ?>
+                    <a href="<?= e(url('tasks/edit.php?id=' . $taskId)) ?>" class="btn btn-secondary"><?= icon('edit', 18) ?> Edit</a>
+                    <form method="post" action="<?= e(url('tasks/delete.php')) ?>"
+                          data-confirm="Delete &quot;<?= e($task['title']) ?>&quot;? This also removes its <?= (int) $task['application_count'] ?> application(s) and cannot be undone.">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="task_id" value="<?= $taskId ?>">
+                        <button type="submit" class="btn btn-danger"><?= icon('trash', 18) ?> Delete</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        <?php elseif ($isOpen && !$deadlinePassed): ?>
+            <a href="<?= e(url('applications/apply.php?task_id=' . $taskId)) ?>" class="btn btn-primary btn-lg">
+                <?= icon('plus-box', 18) ?> Apply for this Task
+            </a>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php if ($isAssignedToMe): ?>
+    <div class="notice"><?= icon('clock', 20) ?>
+        <span>You have been assigned to this task.<?= $task['status'] === 'Done' ? ' It has been marked as Done.' : ' The task owner will mark it as Done when the work is complete.' ?></span>
+    </div>
+<?php elseif (!$isOwner && !$isOpen): ?>
+    <div class="notice notice-muted"><?= icon('clock', 20) ?>
+        <span>This task is <?= e($task['status']) ?> and is no longer accepting applications.</span>
+    </div>
+<?php elseif ($deadlinePassed): ?>
+    <div class="notice notice-muted"><?= icon('clock', 20) ?>
+        <span>The deadline for this task has passed<?= $isOwner ? '. You can edit the task to set a new deadline.' : ', so it is no longer accepting applications.' ?></span>
+    </div>
+<?php endif; ?>
+
+<div class="details-layout">
+    <section class="details-main">
+        <h2 class="section-title">Description</h2>
+        <!-- nl2br keeps the line breaks the poster typed; e() runs first so it stays safe -->
+        <p class="details-description"><?= nl2br(e($task['description'])) ?></p>
+
+        <dl class="details-list">
+            <div><dt><?= icon('folder', 18) ?> Category</dt><dd><?= e($task['category']) ?></dd></div>
+            <div><dt><?= icon('calendar', 18) ?> Deadline</dt><dd><?= e(date('j F Y', strtotime($task['deadline']))) ?></dd></div>
+            <div><dt><?= icon('map-pin', 18) ?> Location</dt><dd><?= e($task['location'] ?? 'Not specified') ?></dd></div>
+            <div><dt><?= icon('tool', 18) ?> Required Skills</dt><dd><?= e($task['required_skills'] ?? 'Not specified') ?></dd></div>
+        </dl>
+    </section>
+
+    <aside class="card details-info">
+        <h2 class="card-title">Task Information</h2>
+        <dl>
+            <dt>Status</dt>
+            <dd><?= badge($task['status']) ?></dd>
+
+            <dt>Number of Applications</dt>
+            <dd class="details-info-strong"><?= icon('users', 18) ?> <?= (int) $task['application_count'] ?></dd>
+
+            <?php if ($task['assigned_name'] !== null): ?>
+                <dt>Assigned To</dt>
+                <dd class="details-info-strong"><?= icon('user', 18) ?> <?= e($isAssignedToMe ? 'You' : $task['assigned_name']) ?></dd>
+            <?php endif; ?>
+
+            <dt>Created Date</dt>
+            <dd><?= icon('calendar', 16) ?> <?= e(date('j F Y', strtotime($task['created_at']))) ?></dd>
+
+            <?php if ($task['updated_at'] !== $task['created_at']): ?>
+                <dt>Last Updated</dt>
+                <dd><?= icon('clock', 16) ?> <?= e(date('j F Y', strtotime($task['updated_at']))) ?></dd>
+            <?php endif; ?>
+        </dl>
+    </aside>
+</div>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
