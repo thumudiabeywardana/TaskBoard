@@ -54,8 +54,19 @@ require __DIR__ . '/../includes/header.php';
 
         <?php if ($isOwner): ?>
             <div class="button-row">
-                <a href="<?= e(url('applications/review.php?task_id=' . $taskId)) ?>" class="btn btn-primary">
-                    <?= icon('users', 18) ?> Review Applications (<?= (int) $task['application_count'] ?>)
+                <?php if ($task['status'] === 'Assigned'): ?>
+                    <!-- Assigned -> Done: the only status change the owner makes by hand -->
+                    <form method="post" action="<?= e(url('tasks/update_status.php')) ?>"
+                          data-confirm="Mark &quot;<?= e($task['title']) ?>&quot; as Done? This means <?= e($task['assigned_name']) ?> has completed the work. It cannot be undone.">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="task_id" value="<?= $taskId ?>">
+                        <input type="hidden" name="status" value="Done">
+                        <button type="submit" class="btn btn-success"><?= icon('check', 18) ?> Mark as Done</button>
+                    </form>
+                <?php endif; ?>
+                <a href="<?= e(url('applications/review.php?task_id=' . $taskId)) ?>"
+                   class="btn <?= $isOpen ? 'btn-primary' : 'btn-secondary' ?>">
+                    <?= icon('users', 18) ?> <?= $isOpen ? 'Review Applications' : 'View Applications' ?> (<?= (int) $task['application_count'] ?>)
                 </a>
                 <?php if ($isOpen): ?>
                     <a href="<?= e(url('tasks/edit.php?id=' . $taskId)) ?>" class="btn btn-secondary"><?= icon('edit', 18) ?> Edit</a>
@@ -89,6 +100,14 @@ require __DIR__ . '/../includes/header.php';
 <?php elseif ($isAssignedToMe): ?>
     <div class="notice"><?= icon('clock', 20) ?>
         <span>You have been assigned to this task.<?= $task['status'] === 'Done' ? ' It has been marked as Done.' : ' The task owner will mark it as Done when the work is complete.' ?></span>
+    </div>
+<?php elseif ($isOwner && $task['status'] === 'Assigned'): ?>
+    <div class="notice"><?= icon('clock', 20) ?>
+        <span>This task is assigned to <strong><?= e($task['assigned_name']) ?></strong>. When the work is complete, click <strong>Mark as Done</strong>.</span>
+    </div>
+<?php elseif ($isOwner && $task['status'] === 'Done'): ?>
+    <div class="notice notice-success"><?= icon('check', 20) ?>
+        <span>This task is complete. It was done by <strong><?= e($task['assigned_name'] ?? 'the assigned member') ?></strong>.</span>
     </div>
 <?php elseif (!$isOwner && !$isOpen): ?>
     <div class="notice notice-muted"><?= icon('clock', 20) ?>

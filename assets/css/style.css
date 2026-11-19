@@ -566,6 +566,8 @@ img { max-width: 100%; display: block; }
 .btn-danger { background: var(--white); color: var(--red-700); border-color: #fecaca; }
 .btn-danger:hover { background: var(--red-50); }
 .btn-lg { padding: 0.85rem 1.5rem; font-size: 1.05rem; }
+.btn-success { background: var(--green-700); color: var(--white); }
+.btn-success:hover { background: #166534; }
 .button-row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; }
 .button-row form { margin: 0; }
 
@@ -579,6 +581,7 @@ img { max-width: 100%; display: block; }
 }
 .back-link:hover { color: var(--blue-600); text-decoration: none; }
 
+.notice-success { color: var(--green-700); background: var(--green-50); border-color: #bbf7d0; }
 .notice-muted { color: var(--gray-700); background: var(--gray-100); border-color: var(--gray-200); }
 .notice + .details-layout, .details-header + .details-layout { margin-top: 1.5rem; }
 .text-muted { color: var(--gray-500); }
@@ -726,6 +729,7 @@ select.form-control { cursor: pointer; }
 }
 .action-link:hover { text-decoration: underline; }
 .action-danger { color: var(--red-700); }
+.action-success { color: var(--green-700); }
 .table-note { margin-top: 0.85rem; font-size: 0.9rem; color: var(--gray-500); }
 
 /* ---- Apply for a task ---------------------------------------------- */

@@ -35,7 +35,7 @@ require __DIR__ . '/../includes/header.php';
 <div class="page-header">
     <div>
         <h1 class="page-title">My Tasks</h1>
-        <p class="page-subtitle">Tasks you have posted. Review applications, edit open tasks or remove them.</p>
+        <p class="page-subtitle">Tasks you have posted. Review applications, edit open tasks, and mark assigned tasks as Done.</p>
     </div>
     <a href="<?= e(url('tasks/create.php')) ?>" class="btn btn-primary"><?= icon('plus-box') ?> Post a Task</a>
 </div>
@@ -88,6 +88,15 @@ require __DIR__ . '/../includes/header.php';
                             <div class="table-actions">
                                 <a href="<?= e(url('tasks/details.php?id=' . (int) $task['id'])) ?>" class="action-link">View</a>
                                 <a href="<?= e(url('applications/review.php?task_id=' . (int) $task['id'])) ?>" class="action-link">Review</a>
+                                <?php if ($task['status'] === 'Assigned'): ?>
+                                    <form method="post" action="<?= e(url('tasks/update_status.php')) ?>"
+                                          data-confirm="Mark &quot;<?= e($task['title']) ?>&quot; as Done? This cannot be undone.">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="task_id" value="<?= (int) $task['id'] ?>">
+                                        <input type="hidden" name="status" value="Done">
+                                        <button type="submit" class="action-link action-success">Mark Done</button>
+                                    </form>
+                                <?php endif; ?>
                                 <?php if ($isOpen): ?>
                                     <a href="<?= e(url('tasks/edit.php?id=' . (int) $task['id'])) ?>" class="action-link">Edit</a>
                                     <form method="post" action="<?= e(url('tasks/delete.php')) ?>"
@@ -105,7 +114,7 @@ require __DIR__ . '/../includes/header.php';
             </table>
         </div>
     </div>
-    <p class="table-note">Assigned and Done tasks cannot be edited or deleted, so the record of the work is kept.</p>
+    <p class="table-note">Task progress: Open &rarr; Assigned (when you accept an applicant) &rarr; Done (when you mark it). Assigned and Done tasks cannot be edited or deleted, so the record of the work is kept.</p>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

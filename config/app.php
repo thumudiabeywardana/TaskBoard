@@ -31,3 +31,16 @@ const TASK_CATEGORIES = [
 // The allowed values of the ENUM columns in the database.
 const TASK_STATUSES        = ['Open', 'Assigned', 'Done'];
 const APPLICATION_STATUSES = ['Pending', 'Accepted', 'Rejected'];
+
+// The task workflow: Open -> Assigned -> Done.
+// Each status maps to the ONLY status it may change to next. Anything else
+// (going backwards, skipping a step, changing a Done task) is refused.
+//   Open -> Assigned : happens when the owner accepts an applicant
+//                      (applications/update_status.php)
+//   Assigned -> Done : the owner marks the work as complete
+//                      (tasks/update_status.php)
+const TASK_STATUS_FLOW = [
+    'Open'     => 'Assigned',
+    'Assigned' => 'Done',
+    'Done'     => null,        // final status: no further changes
+];
