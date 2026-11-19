@@ -39,6 +39,9 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="details-header">
     <div class="details-heading">
+        <?php if (!empty($task['event_name'])): ?>
+            <p class="task-event task-event-lg"><?= icon('calendar', 17) ?> Event: <strong><?= e($task['event_name']) ?></strong></p>
+        <?php endif; ?>
         <h1 class="page-title"><?= e($task['title']) ?></h1>
         <p class="details-meta">
             Posted by
@@ -126,6 +129,7 @@ require __DIR__ . '/../includes/header.php';
         <p class="details-description"><?= nl2br(e($task['description'])) ?></p>
 
         <dl class="details-list">
+            <div><dt><?= icon('calendar', 18) ?> Event</dt><dd><?= e($task['event_name'] ?? 'Not linked to an event') ?></dd></div>
             <div><dt><?= icon('folder', 18) ?> Category</dt><dd><?= e($task['category']) ?></dd></div>
             <div><dt><?= icon('calendar', 18) ?> Deadline</dt><dd><?= e(date('j F Y', strtotime($task['deadline']))) ?></dd></div>
             <div><dt><?= icon('map-pin', 18) ?> Location</dt><dd><?= e($task['location'] ?? 'Not specified') ?></dd></div>

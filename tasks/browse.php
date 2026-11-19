@@ -5,15 +5,23 @@
  *
  * Lists tasks posted by OTHER users (your own tasks are on My Tasks).
  * The filters arrive in the URL (GET), e.g.
- *   browse.php?q=poster&category=Design&status=Open&sort=deadline
+ *   browse.php?q=poster&event=AI+Workshop&category=Design&status=Open&sort=deadline
  * so a filtered list can be bookmarked or shared.
  */
 
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/task_helpers.php';
 
 // ---- 1. Read the filters, accepting only known values -------------------
 $search   = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $search   = mb_substr($search, 0, 100);
+
+// Event: only accept a name that really exists in the database.
+$eventNames = existing_event_names($pdo);
+$event = $_GET['event'] ?? '';
+if (!in_array($event, $eventNames, true)) {
+    $event = '';                          // '' = all events
+}
 
 $category = $_GET['category'] ?? '';
 if (!in_array($category, TASK_CATEGORIES, true)) {
@@ -35,13 +43,19 @@ $conditions = ['t.user_id <> :user_id'];
 $params     = ['user_id' => $currentUser['id']];
 
 if ($search !== '') {
-    // LIKE '%word%' finds the word anywhere in the title, description or category.
+    // LIKE '%word%' finds the word anywhere in the title, description, category or event.
     // addcslashes() makes % and _ typed by the user match literally.
-    $conditions[]    = '(t.title LIKE :search1 OR t.description LIKE :search2 OR t.category LIKE :search3)';
+    $conditions[]    = '(t.title LIKE :search1 OR t.description LIKE :search2
+                         OR t.category LIKE :search3 OR t.event_name LIKE :search4)';
     $likeValue       = '%' . addcslashes($search, '%_\\') . '%';
     $params['search1'] = $likeValue;
     $params['search2'] = $likeValue;
     $params['search3'] = $likeValue;
+    $params['search4'] = $likeValue;
+}
+if ($event !== '') {
+    $conditions[]    = 't.event_name = :event';
+    $params['event'] = $event;
 }
 if ($category !== '') {
     $conditions[]       = 't.category = :category';
@@ -58,7 +72,7 @@ $orderBy = $sort === 'deadline'
     ? 't.deadline ASC, t.created_at DESC'
     : 't.created_at DESC, t.id DESC';
 
-$sql = 'SELECT t.id, t.title, t.description, t.category, t.status, t.deadline, t.created_at,
+$sql = 'SELECT t.id, t.title, t.description, t.category, t.event_name, t.status, t.deadline, t.created_at,
                u.full_name AS poster_name,
                (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS application_count
           FROM tasks t
@@ -70,7 +84,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $tasks = $stmt->fetchAll();
 
-$filtersActive = $search !== '' || $category !== '' || $status !== 'Open' || $sort !== 'newest';
+$filtersActive = $search !== '' || $event !== '' || $category !== '' || $status !== 'Open' || $sort !== 'newest';
 
 $pageTitle  = 'Browse Tasks';
 $activePage = 'browse';
@@ -90,6 +104,14 @@ require __DIR__ . '/../includes/header.php';
     <?php if ($search !== ''): ?>
         <input type="hidden" name="q" value="<?= e($search) ?>">
     <?php endif; ?>
+
+    <label class="visually-hidden" for="filter-event">Event</label>
+    <select id="filter-event" name="event" class="form-control">
+        <option value="">All Events</option>
+        <?php foreach ($eventNames as $option): ?>
+            <option value="<?= e($option) ?>" <?= $event === $option ? 'selected' : '' ?>><?= e($option) ?></option>
+        <?php endforeach; ?>
+    </select>
 
     <label class="visually-hidden" for="filter-category">Category</label>
     <select id="filter-category" name="category" class="form-control">
@@ -119,7 +141,7 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="results-bar">
     <p class="results-count">
-        <?= e(plural(count($tasks), 'task', 'tasks')) ?> found<?= $search !== '' ? ' for “' . e($search) . '”' : '' ?>
+        <?= e(plural(count($tasks), 'task', 'tasks')) ?> found<?= $search !== '' ? ' for “' . e($search) . '”' : '' ?><?= $event !== '' ? ' in ' . e($event) : '' ?>
     </p>
     <?php if ($filtersActive): ?>
         <a href="<?= e(url('tasks/browse.php')) ?>" class="section-link"><?= icon('x', 16) ?> Clear filters</a>

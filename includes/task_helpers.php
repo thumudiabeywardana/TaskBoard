@@ -62,6 +62,8 @@ function task_input_from_post(): array
         'title'           => post_string('title'),
         'description'     => post_string('description'),
         'category'        => post_string('category'),
+        // Collapse repeated spaces so "AI  Workshop" and "AI Workshop" are the same event.
+        'event_name'      => preg_replace('/[\s\p{Z}]+/u', ' ', post_string('event_name')),
         'deadline'        => post_string('deadline'),
         'location'        => post_string('location'),
         'required_skills' => post_string('required_skills'),
@@ -113,6 +115,13 @@ function validate_task_input(array $input): array
         $errors['deadline'] = 'The deadline must be within one year from today.';
     }
 
+    // Event: required, 3-150 characters (VARCHAR(150) in the database).
+    if ($input['event_name'] === '') {
+        $errors['event_name'] = 'Please enter the event this task is for.';
+    } elseif (mb_strlen($input['event_name']) < 3 || mb_strlen($input['event_name']) > 150) {
+        $errors['event_name'] = 'Event name must be between 3 and 150 characters.';
+    }
+
     // Optional fields: only their length is checked.
     if (mb_strlen($input['location']) > 150) {
         $errors['location'] = 'Location must be no longer than 150 characters.';
@@ -122,6 +131,17 @@ function validate_task_input(array $input): array
     }
 
     return $errors;
+}
+
+/**
+ * Every event name used by at least one task, A-Z.
+ * Used for the "All Events" filter on Browse and the suggestions in the task form.
+ */
+function existing_event_names(PDO $pdo): array
+{
+    return $pdo->query(
+        'SELECT DISTINCT event_name FROM tasks WHERE event_name IS NOT NULL ORDER BY event_name'
+    )->fetchAll(PDO::FETCH_COLUMN);
 }
 
 /**

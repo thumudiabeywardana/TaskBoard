@@ -45,7 +45,7 @@ $searchQuery = is_string($_GET['q'] ?? null) ? $_GET['q'] : '';
                        value="<?= e($searchQuery) ?>" maxlength="100">
                 <?php if ($activePage === 'browse'): ?>
                     <!-- On Browse Tasks, keep the chosen filters when searching -->
-                    <?php foreach (['category', 'status', 'sort'] as $filterName): ?>
+                    <?php foreach (['event', 'category', 'status', 'sort'] as $filterName): ?>
                         <?php if (is_string($_GET[$filterName] ?? null) && $_GET[$filterName] !== ''): ?>
                             <input type="hidden" name="<?= $filterName ?>" value="<?= e($_GET[$filterName]) ?>">
                         <?php endif; ?>

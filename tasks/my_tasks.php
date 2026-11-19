@@ -13,7 +13,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 //   application_count = all applications for the task,
 //   pending_count     = applications still waiting for a decision.
 $stmt = $pdo->prepare(
-    "SELECT t.id, t.title, t.category, t.deadline, t.status, t.created_at,
+    "SELECT t.id, t.title, t.category, t.event_name, t.deadline, t.status, t.created_at,
             assignee.full_name AS assigned_name,
             COUNT(a.id) AS application_count,
             SUM(a.status = 'Pending') AS pending_count
@@ -68,6 +68,9 @@ require __DIR__ . '/../includes/header.php';
                     <tr>
                         <td class="cell-title">
                             <a href="<?= e(url('tasks/details.php?id=' . (int) $task['id'])) ?>"><?= e($task['title']) ?></a>
+                            <?php if ($task['event_name'] !== null): ?>
+                                <span class="cell-sub">Event: <?= e($task['event_name']) ?></span>
+                            <?php endif; ?>
                             <span class="cell-sub">Created <?= e(format_date($task['created_at'])) ?></span>
                             <?php if ($task['assigned_name'] !== null): ?>
                                 <span class="cell-sub">Assigned to <?= e($task['assigned_name']) ?></span>

@@ -35,6 +35,7 @@ $input = [
     'title'           => $task['title'],
     'description'     => $task['description'],
     'category'        => $task['category'],
+    'event_name'      => $task['event_name'] ?? '',
     'deadline'        => $task['deadline'],
     'location'        => $task['location'] ?? '',
     'required_skills' => $task['required_skills'] ?? '',
@@ -59,13 +60,14 @@ if (is_post_request()) {
         $stmt = $pdo->prepare(
             "UPDATE tasks
                 SET title = :title, description = :description, category = :category,
-                    deadline = :deadline, location = :location, required_skills = :required_skills
+                    event_name = :event_name, deadline = :deadline, location = :location, required_skills = :required_skills
               WHERE id = :id AND user_id = :user_id AND status = 'Open'"
         );
         $stmt->execute([
             'title'           => $input['title'],
             'description'     => $input['description'],
             'category'        => $input['category'],
+            'event_name'      => null_if_empty($input['event_name']),
             'deadline'        => $input['deadline'],
             'location'        => null_if_empty($input['location']),
             'required_skills' => null_if_empty($input['required_skills']),

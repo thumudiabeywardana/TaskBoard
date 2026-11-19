@@ -127,6 +127,9 @@ require __DIR__ . '/../includes/header.php';
             <?= badge($task['category']) ?>
             <?= badge($task['status']) ?>
         </div>
+        <?php if (!empty($task['event_name'])): ?>
+            <p class="task-event"><?= icon('calendar', 15) ?> Event: <strong><?= e($task['event_name']) ?></strong></p>
+        <?php endif; ?>
         <h2 class="apply-summary-title"><?= e($task['title']) ?></h2>
         <p class="task-card-text"><?= e(excerpt($task['description'], 220)) ?></p>
         <dl class="apply-summary-list">

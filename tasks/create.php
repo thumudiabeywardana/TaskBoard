@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../includes/task_helpers.php';
 
 $input = [
-    'title' => '', 'description' => '', 'category' => '',
+    'title' => '', 'description' => '', 'category' => '', 'event_name' => '',
     'deadline' => '', 'location' => '', 'required_skills' => '',
 ];
 $errors = [];
@@ -27,14 +27,15 @@ if (is_post_request()) {
         // create a task in another user's name. status is not set here: the
         // database default ('Open') is used.
         $stmt = $pdo->prepare(
-            'INSERT INTO tasks (user_id, title, description, category, deadline, location, required_skills)
-             VALUES (:user_id, :title, :description, :category, :deadline, :location, :required_skills)'
+            'INSERT INTO tasks (user_id, title, description, category, event_name, deadline, location, required_skills)
+             VALUES (:user_id, :title, :description, :category, :event_name, :deadline, :location, :required_skills)'
         );
         $stmt->execute([
             'user_id'         => $currentUser['id'],
             'title'           => $input['title'],
             'description'     => $input['description'],
             'category'        => $input['category'],
+            'event_name'      => null_if_empty($input['event_name']),
             'deadline'        => $input['deadline'],
             'location'        => null_if_empty($input['location']),
             'required_skills' => null_if_empty($input['required_skills']),

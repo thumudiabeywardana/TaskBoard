@@ -3,8 +3,8 @@
  * One task card (Figma: "Available Tasks" cards).
  * Used on the Dashboard and the Browse Tasks page.
  *
- * Expects $task with: id, title, description, category, status, deadline,
- * created_at, poster_name, application_count.
+ * Expects $task with: id, title, description, category, event_name, status,
+ * deadline, created_at, poster_name, application_count.
  */
 ?>
 <article class="task-card">
@@ -12,6 +12,10 @@
         <?= badge($task['category']) ?>
         <?= badge($task['status']) ?>
     </div>
+
+    <?php if (!empty($task['event_name'])): ?>
+        <p class="task-event"><?= icon('calendar', 15) ?> Event: <strong><?= e($task['event_name']) ?></strong></p>
+    <?php endif; ?>
 
     <h3 class="task-card-title">
         <!-- The whole card is clickable because this link is stretched over it (see CSS) -->

@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 $stmt = $pdo->prepare(
     'SELECT a.id, a.status, a.applied_at,
-            t.id AS task_id, t.title, t.category, t.status AS task_status, t.assigned_user_id,
+            t.id AS task_id, t.title, t.category, t.event_name, t.status AS task_status, t.assigned_user_id,
             poster.full_name AS poster_name
        FROM applications a
        JOIN tasks t      ON t.id = a.task_id
@@ -83,6 +83,9 @@ require __DIR__ . '/../includes/header.php';
                     <tr>
                         <td class="cell-title">
                             <a href="<?= e(url('tasks/details.php?id=' . (int) $application['task_id'])) ?>"><?= e($application['title']) ?></a>
+                            <?php if ($application['event_name'] !== null): ?>
+                                <span class="cell-sub">Event: <?= e($application['event_name']) ?></span>
+                            <?php endif; ?>
                             <span class="cell-sub"><?= e($taskNote) ?></span>
                         </td>
                         <td data-label="Category" class="text-muted"><?= e($application['category']) ?></td>

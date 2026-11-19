@@ -50,6 +50,7 @@ require __DIR__ . '/../includes/header.php';
         <h1 class="page-title">Review Applications</h1>
         <p class="page-subtitle">
             For <a href="<?= e(url('tasks/details.php?id=' . $taskId)) ?>"><strong><?= e($task['title']) ?></strong></a>
+            <?php if (!empty($task['event_name'])): ?>(Event: <?= e($task['event_name']) ?>)<?php endif; ?>
             &middot; <?= e(plural(count($applications), 'application', 'applications')) ?>
         </p>
     </div>

@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     title            VARCHAR(200) NOT NULL,
     description      TEXT         NOT NULL,
     category         VARCHAR(100) NOT NULL,
-    location         VARCHAR(150) NULL,                -- optional (shown in the Figma Task Details design)
+    event_name       VARCHAR(150) NULL,                -- optional: which event the task is for, e.g. 'AI Workshop'
+    location        VARCHAR(150) NULL,                -- optional (shown in the Figma Task Details design)
     required_skills  VARCHAR(255) NULL,                -- optional (shown in the Figma Task Details design)
     deadline         DATE         NOT NULL,
     status           ENUM('Open', 'Assigned', 'Done') NOT NULL DEFAULT 'Open',
@@ -51,6 +52,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     KEY idx_tasks_assigned_user_id (assigned_user_id),
     KEY idx_tasks_status           (status),           -- speeds up "filter by status"
     KEY idx_tasks_category         (category),         -- speeds up "filter by category"
+    KEY idx_tasks_event_name       (event_name),       -- speeds up "filter by event"
     KEY idx_tasks_deadline         (deadline),         -- speeds up "sort by deadline"
 
     -- If a user were ever deleted, their tasks are deleted too.

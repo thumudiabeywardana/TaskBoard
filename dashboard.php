@@ -53,7 +53,7 @@ $assignedToMe = count_for_user($pdo,
 // Recently posted Open tasks by other users (newest first), with the poster's
 // name (JOIN users) and the number of applications (a subquery that counts them).
 $stmt = $pdo->prepare(
-    "SELECT t.id, t.title, t.description, t.category, t.status, t.deadline, t.created_at,
+    "SELECT t.id, t.title, t.description, t.category, t.event_name, t.status, t.deadline, t.created_at,
             u.full_name AS poster_name,
             (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS application_count
        FROM tasks t
