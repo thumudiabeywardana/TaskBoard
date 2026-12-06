@@ -1,0 +1,38 @@
+
+Task 1
+
+Field	Value
+Event	AI Workshop
+Task title	Design the workshop poster
+Description	Design an A3 poster for the AI and Machine Learning workshop. It should include the date, venue, a short description of the session and the Faculty of Computing logo.
+Category	Design
+Deadline	2026-12-05
+Location	Online / any location
+Required skills	Canva or Figma, basic graphic design
+
+Task 2
+
+Field	Value
+Event	AI Workshop
+Task title	Run the live demo
+Description	Run a short live demonstration of an image-recognition model during the AI workshop and answer questions from participants.
+Category	Technical Support
+Deadline	2026-12-10
+Location	Main Auditorium
+Required skills	Python, basic machine learning
+Task 3
+
+Field	Value
+Event	Cybersecurity Workshop
+Task title	Prepare presentation materials
+Description	Prepare slides and handouts that introduce key cybersecurity concepts and practical tips for staying safe online. The materials should be clear and easy to understand.
+Category	Documentation
+Deadline	2026-12-15
+Location	Faculty of Computing (On-campus)
+Required skills	PowerPoint or Google Slides
+After posting tasks 1 and 2, the Event box will suggest "AI Workshop" as you type.
+
+
+test user - kasun@taskboard.test
+Demo@1234
+

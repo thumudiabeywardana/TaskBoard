@@ -1,10 +1,4 @@
-/* =====================================================================
-   TaskBoard: client-side behaviour (vanilla JavaScript, no libraries)
 
-   Everything here only IMPROVES the experience. All real validation and
-   security checks happen again on the server in PHP, because JavaScript
-   can be switched off or bypassed.
-   ===================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
     setUpPasswordToggles();
@@ -15,11 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setUpAutoSubmitFilters();
 });
 
-/**
- * Forms with data-confirm="message" (e.g. Delete Task) ask the user to
- * confirm first. Clicking "Cancel" stops the form from being sent.
- * (The server still checks ownership and status, whatever happens here.)
- */
+
 function setUpConfirmations() {
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
@@ -30,11 +20,6 @@ function setUpConfirmations() {
     });
 }
 
-/**
- * Filter forms with data-auto-submit reload the list as soon as a dropdown
- * changes, so no extra "Apply" button is needed. The fallback button
- * (data-hide-with-js) is hidden because JavaScript is working.
- */
 function setUpAutoSubmitFilters() {
     document.querySelectorAll('form[data-auto-submit]').forEach(function (form) {
         form.querySelectorAll('select').forEach(function (select) {
@@ -46,10 +31,7 @@ function setUpAutoSubmitFilters() {
     });
 }
 
-/**
- * Small screens: the menu button opens the sidebar; the close button,
- * the dark overlay or the Escape key closes it.
- */
+
 function setUpSidebar() {
     document.querySelectorAll('[data-sidebar-open]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -66,10 +48,7 @@ function setUpSidebar() {
     });
 }
 
-/**
- * The avatar menu is a <details> element, which opens and closes by itself.
- * This only adds: close it when the user clicks somewhere else or presses Escape.
- */
+
 function setUpUserMenu() {
     var menu = document.querySelector('.user-menu');
     if (!menu) return;
@@ -82,10 +61,7 @@ function setUpUserMenu() {
     });
 }
 
-/**
- * Show/hide password buttons.
- * <button data-toggle-password="password"> toggles the input with id="password".
- */
+
 function setUpPasswordToggles() {
     document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -100,21 +76,7 @@ function setUpPasswordToggles() {
     });
 }
 
-/**
- * Live validation for every form that has the data-validate attribute.
- *
- * When each field is checked:
- *   - when the user LEAVES a field (blur): the field is checked and marked "touched";
- *   - while the user TYPES in a touched field: it is re-checked on every key,
- *     so the error disappears as soon as the value becomes valid;
- *   - when the form is SUBMITTED: every field is checked, and sending is
- *     stopped if any field is invalid.
- *
- * Rules checked: required fields, email format, minimum length, pattern,
- * and "confirm password" (an input with data-match="password" must equal
- * the input with id="password"). Error text appears under the field in the
- * same style the server uses.
- */
+
 function setUpFormValidation() {
     document.querySelectorAll('form[data-validate]').forEach(function (form) {
         var fields = Array.prototype.filter.call(
