@@ -54,10 +54,13 @@ if (is_post_request()) {
             "INSERT INTO applications (task_id, applicant_id, application_message)
              SELECT id, :applicant_id, :message
                FROM tasks
-              WHERE id = :task_id AND status = 'Open' AND user_id <> :owner_check"
+              WHERE id = :task_id AND status = 'Open' AND is_deleted = 0 AND user_id <> :owner_check"
         );
 
         try {
+            // The application and the owner's notification are saved together.
+            $pdo->beginTransaction();
+
             $stmt->execute([
                 'applicant_id' => $userId,
                 'message'      => $message,
@@ -66,12 +69,31 @@ if (is_post_request()) {
             ]);
 
             if ($stmt->rowCount() === 1) {
+                $applicationId = (int) $pdo->lastInsertId();
+
+                // Notification for the task OWNER, linking to the review page.
+                create_notification(
+                    $pdo,
+                    (int) $task['user_id'],
+                    'application_received',
+                    'New application received',
+                    $currentUser['full_name'] . ' has applied for your task "' . $task['title'] . '".',
+                    $taskId,
+                    $applicationId,
+                    'applications/review.php?task_id=' . $taskId
+                );
+
+                $pdo->commit();
                 set_flash('success', 'Your application has been sent. You can follow its status on My Applications.');
                 redirect('tasks/details.php?id=' . $taskId);
             }
+            $pdo->rollBack();
             set_flash('error', 'This task is no longer accepting applications.');
             redirect('tasks/details.php?id=' . $taskId);
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             // 23000 = the UNIQUE (task_id, applicant_id) rule: already applied
             // (e.g. the form was submitted twice).
             if ($e->getCode() === '23000') {

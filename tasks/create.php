@@ -26,6 +26,8 @@ if (is_post_request()) {
         // user_id comes from the SESSION, never from the form, so nobody can
         // create a task in another user's name. status is not set here: the
         // database default ('Open') is used.
+        // The task and the admins' notification are saved together.
+        $pdo->beginTransaction();
         $stmt = $pdo->prepare(
             'INSERT INTO tasks (user_id, title, description, category, event_name, deadline, location, required_skills)
              VALUES (:user_id, :title, :description, :category, :event_name, :deadline, :location, :required_skills)'
@@ -43,6 +45,17 @@ if (is_post_request()) {
 
         // lastInsertId() = the id MySQL gave the new task (AUTO_INCREMENT).
         $newTaskId = (int) $pdo->lastInsertId();
+
+        // Let the admins know, so new postings can be checked (monitoring).
+        notify_admins(
+            $pdo,
+            'task_posted',
+            'New task posted',
+            $currentUser['full_name'] . ' posted a new ' . $input['category'] . ' task: "' . $input['title'] . '".',
+            $newTaskId,
+            'admin/view_task.php?id=' . $newTaskId
+        );
+        $pdo->commit();
 
         set_flash('success', 'Your task has been posted and is now open for applications.');
         redirect('tasks/details.php?id=' . $newTaskId);

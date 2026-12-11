@@ -8,7 +8,8 @@
  * The email address is not editable because it is the login identity.
  */
 
-require_once __DIR__ . '/../includes/auth_check.php';
+// Profile is shared by students AND admins, so it only needs a login.
+require_once __DIR__ . '/../includes/login_check.php';
 
 $userId = (int) $currentUser['id'];
 $nameErrors     = [];
@@ -88,13 +89,35 @@ if (is_post_request()) {
 // ---- Activity summary (all counted from the database) ----------------
 $stmt = $pdo->prepare(
     "SELECT
-        (SELECT COUNT(*) FROM tasks        WHERE user_id = :id1)                               AS tasks_posted,
+        (SELECT COUNT(*) FROM tasks        WHERE user_id = :id1 AND is_deleted = 0)            AS tasks_posted,
         (SELECT COUNT(*) FROM applications WHERE applicant_id = :id2)                          AS applications_sent,
         (SELECT COUNT(*) FROM applications WHERE applicant_id = :id3 AND status = 'Accepted')  AS applications_accepted,
-        (SELECT COUNT(*) FROM tasks        WHERE assigned_user_id = :id4 AND status = 'Done')  AS tasks_completed"
+        (SELECT COUNT(*) FROM tasks        WHERE assigned_user_id = :id4 AND status = 'Done' AND is_deleted = 0) AS tasks_completed"
 );
 $stmt->execute(['id1' => $userId, 'id2' => $userId, 'id3' => $userId, 'id4' => $userId]);
 $activity = $stmt->fetch();
+
+// An admin does not post or apply, so their summary shows moderation activity instead.
+if (is_admin($currentUser)) {
+    $stmt = $pdo->prepare(
+        'SELECT (SELECT COUNT(*) FROM tasks WHERE deleted_by = :id1)                      AS tasks_removed,
+                (SELECT COUNT(*) FROM notifications WHERE user_id = :id2)                 AS notifications_received'
+    );
+    $stmt->execute(['id1' => $userId, 'id2' => $userId]);
+    $adminActivity = $stmt->fetch();
+    $profileStats = [
+        'Role'                   => 'Admin',
+        'Tasks removed'          => (int) $adminActivity['tasks_removed'],
+        'Notifications'          => (int) $adminActivity['notifications_received'],
+    ];
+} else {
+    $profileStats = [
+        'Tasks posted'          => (int) $activity['tasks_posted'],
+        'Applications sent'     => (int) $activity['applications_sent'],
+        'Applications accepted' => (int) $activity['applications_accepted'],
+        'Tasks completed'       => (int) $activity['tasks_completed'],
+    ];
+}
 
 $pageTitle  = 'Profile';
 $activePage = 'profile';
@@ -117,10 +140,9 @@ require __DIR__ . '/../includes/header.php';
         <p class="profile-since"><?= icon('calendar', 16) ?> Member since <?= e(format_date($currentUser['created_at'])) ?></p>
 
         <dl class="profile-stats">
-            <div><dt>Tasks posted</dt><dd><?= (int) $activity['tasks_posted'] ?></dd></div>
-            <div><dt>Applications sent</dt><dd><?= (int) $activity['applications_sent'] ?></dd></div>
-            <div><dt>Applications accepted</dt><dd><?= (int) $activity['applications_accepted'] ?></dd></div>
-            <div><dt>Tasks completed</dt><dd><?= (int) $activity['tasks_completed'] ?></dd></div>
+            <?php foreach ($profileStats as $statLabel => $statValue): ?>
+                <div><dt><?= e($statLabel) ?></dt><dd><?= e((string) $statValue) ?></dd></div>
+            <?php endforeach; ?>
         </dl>
     </section>
 

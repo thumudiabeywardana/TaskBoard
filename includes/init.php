@@ -15,6 +15,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/notifications.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     // Only accept session IDs that this server created (blocks "session fixation").

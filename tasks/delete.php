@@ -40,7 +40,7 @@ if ($task['status'] !== 'Open') {
 
 // The WHERE clause repeats every rule, so even a request that slips past the
 // checks above can only delete this user's own Open task.
-$stmt = $pdo->prepare("DELETE FROM tasks WHERE id = :id AND user_id = :user_id AND status = 'Open'");
+$stmt = $pdo->prepare("DELETE FROM tasks WHERE id = :id AND user_id = :user_id AND status = 'Open' AND is_deleted = 0");
 $stmt->execute(['id' => $taskId, 'user_id' => $currentUser['id']]);
 
 if ($stmt->rowCount() === 1) {

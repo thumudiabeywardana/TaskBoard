@@ -17,18 +17,25 @@ function task_id_from_query(string $key = 'id'): int
 /**
  * Load one task with its poster's name, the assigned user's name and its
  * number of applications. Returns null if no task has this id.
+ *
+ * Tasks REMOVED by an admin (is_deleted = 1) are treated as "not found",
+ * so no student page can show, edit, apply for or assign them.
+ * Only the admin pages pass $includeRemoved = true.
  */
-function find_task(PDO $pdo, int $taskId): ?array
+function find_task(PDO $pdo, int $taskId, bool $includeRemoved = false): ?array
 {
     $stmt = $pdo->prepare(
         'SELECT t.*,
                 poster.full_name   AS poster_name,
+                poster.email       AS poster_email,
                 assignee.full_name AS assigned_name,
+                remover.full_name  AS removed_by_name,
                 (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS application_count
            FROM tasks t
            JOIN users poster        ON poster.id   = t.user_id
            LEFT JOIN users assignee ON assignee.id = t.assigned_user_id
-          WHERE t.id = :id'
+           LEFT JOIN users remover  ON remover.id  = t.deleted_by
+          WHERE t.id = :id' . ($includeRemoved ? '' : ' AND t.is_deleted = 0')
     );
     $stmt->execute(['id' => $taskId]);
     $task = $stmt->fetch();
@@ -47,7 +54,7 @@ function show_task_not_found(array $currentUser): void
     require __DIR__ . '/header.php';
     echo '<div class="empty-state">' . icon('inbox', 36)
         . '<h3>Task not found</h3>'
-        . '<p>This task does not exist or has been deleted.</p>'
+        . '<p>This task does not exist, or it has been deleted or removed.</p>'
         . '<a href="' . e(url('tasks/browse.php')) . '" class="btn btn-primary">Back to tasks</a></div>';
     require __DIR__ . '/footer.php';
     exit;
@@ -140,7 +147,7 @@ function validate_task_input(array $input): array
 function existing_event_names(PDO $pdo): array
 {
     return $pdo->query(
-        'SELECT DISTINCT event_name FROM tasks WHERE event_name IS NOT NULL ORDER BY event_name'
+        'SELECT DISTINCT event_name FROM tasks WHERE event_name IS NOT NULL AND is_deleted = 0 ORDER BY event_name'
     )->fetchAll(PDO::FETCH_COLUMN);
 }
 

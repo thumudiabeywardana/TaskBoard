@@ -30,7 +30,7 @@ if (is_post_request()) {
 
     // ---- 2. Check the credentials ----------------------------------------
     if (empty($errors)) {
-        $stmt = $pdo->prepare('SELECT id, full_name, password FROM users WHERE email = :email');
+        $stmt = $pdo->prepare('SELECT id, full_name, password, role FROM users WHERE email = :email');
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
@@ -53,9 +53,13 @@ if (is_post_request()) {
 
             $_SESSION['user_id']   = (int) $user['id'];
             $_SESSION['user_name'] = $user['full_name'];
+            $_SESSION['user_role'] = $user['role'];
 
+            // Same login page for everyone; the ROLE stored in the database
+            // decides where to go: admin -> Admin Dashboard, student -> Dashboard.
+            // (Every admin page checks the role again on the server.)
             set_flash('success', 'Welcome back, ' . $user['full_name'] . '!');
-            redirect('dashboard.php');
+            redirect(home_page_for($user['role']));
         }
 
         // The same message for "unknown email" and "wrong password", so the

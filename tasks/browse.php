@@ -39,7 +39,7 @@ $sort = ($_GET['sort'] ?? '') === 'deadline' ? 'deadline' : 'newest';
 // ---- 2. Build the WHERE clause from the chosen filters ------------------
 // Each condition uses a named placeholder, so user input never becomes part
 // of the SQL text itself (prevents SQL injection).
-$conditions = ['t.user_id <> :user_id'];
+$conditions = ['t.user_id <> :user_id', 't.is_deleted = 0'];   // never list removed tasks
 $params     = ['user_id' => $currentUser['id']];
 
 if ($search !== '') {
@@ -99,15 +99,18 @@ require __DIR__ . '/../includes/header.php';
     <a href="<?= e(url('tasks/create.php')) ?>" class="btn btn-primary"><?= icon('plus-box') ?> Post a Task</a>
 </div>
 
-<!-- Filters: changing a dropdown submits the form (see script.js) -->
-<form method="get" action="<?= e(url('tasks/browse.php')) ?>" class="filter-bar" data-auto-submit>
-    <?php if ($search !== ''): ?>
-        <input type="hidden" name="q" value="<?= e($search) ?>">
-    <?php endif; ?>
+<!-- Filters toolbar: search + dropdowns. Changing a dropdown submits the form (see script.js) -->
+<form method="get" action="<?= e(url('tasks/browse.php')) ?>" class="toolbar" data-auto-submit>
+    <div class="toolbar-search">
+        <?= icon('search', 18) ?>
+        <label class="visually-hidden" for="filter-q">Search tasks</label>
+        <input type="search" id="filter-q" name="q" value="<?= e($search) ?>" maxlength="100"
+               placeholder="Search tasks or events">
+    </div>
 
     <label class="visually-hidden" for="filter-event">Event</label>
     <select id="filter-event" name="event" class="form-control">
-        <option value="">All Events</option>
+        <option value="">All events</option>
         <?php foreach ($eventNames as $option): ?>
             <option value="<?= e($option) ?>" <?= $event === $option ? 'selected' : '' ?>><?= e($option) ?></option>
         <?php endforeach; ?>
@@ -115,7 +118,7 @@ require __DIR__ . '/../includes/header.php';
 
     <label class="visually-hidden" for="filter-category">Category</label>
     <select id="filter-category" name="category" class="form-control">
-        <option value="">All Categories</option>
+        <option value="">All categories</option>
         <?php foreach (TASK_CATEGORIES as $option): ?>
             <option value="<?= e($option) ?>" <?= $category === $option ? 'selected' : '' ?>><?= e($option) ?></option>
         <?php endforeach; ?>
@@ -126,17 +129,17 @@ require __DIR__ . '/../includes/header.php';
         <option value="Open"     <?= $status === 'Open' ? 'selected' : '' ?>>Status: Open</option>
         <option value="Assigned" <?= $status === 'Assigned' ? 'selected' : '' ?>>Status: Assigned</option>
         <option value="Done"     <?= $status === 'Done' ? 'selected' : '' ?>>Status: Done</option>
-        <option value="all"      <?= $status === 'all' ? 'selected' : '' ?>>All Statuses</option>
+        <option value="all"      <?= $status === 'all' ? 'selected' : '' ?>>All statuses</option>
     </select>
 
     <label class="visually-hidden" for="filter-sort">Sort by</label>
     <select id="filter-sort" name="sort" class="form-control">
-        <option value="newest"   <?= $sort === 'newest' ? 'selected' : '' ?>>Sort by: Newest</option>
-        <option value="deadline" <?= $sort === 'deadline' ? 'selected' : '' ?>>Sort by: Deadline</option>
+        <option value="newest"   <?= $sort === 'newest' ? 'selected' : '' ?>>Sort: Newest</option>
+        <option value="deadline" <?= $sort === 'deadline' ? 'selected' : '' ?>>Sort: Deadline</option>
     </select>
 
-    <!-- Shown only if JavaScript is off; with JavaScript the form submits on change -->
-    <button type="submit" class="btn btn-secondary" data-hide-with-js>Apply filters</button>
+    <!-- Shown only if JavaScript is off; with JavaScript the dropdowns submit on change -->
+    <button type="submit" class="btn btn-secondary" data-hide-with-js>Apply</button>
 </form>
 
 <div class="results-bar">

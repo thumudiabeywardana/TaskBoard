@@ -234,6 +234,24 @@ function current_user_id(): ?int
 }
 
 /**
+ * Is this user an administrator? $user is a row from the users table
+ * (normally $currentUser, which login_check.php loads from the database).
+ */
+function is_admin(array $user): bool
+{
+    return ($user['role'] ?? 'student') === 'admin';
+}
+
+/**
+ * The first page a user sees after logging in, depending on their role:
+ * admins go to the Admin Dashboard, students to the normal dashboard.
+ */
+function home_page_for(string $role): string
+{
+    return $role === 'admin' ? 'admin/dashboard.php' : 'dashboard.php';
+}
+
+/**
  * Initials for the avatar circle, e.g. "Thumudi Abeywardana" -> "TA".
  */
 function initials(string $fullName): string

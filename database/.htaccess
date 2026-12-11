@@ -1,0 +1,3 @@
+# Setup scripts and SQL files are run from phpMyAdmin or the command line,
+# never through the browser.
+Require all denied

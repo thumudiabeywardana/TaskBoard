@@ -47,15 +47,31 @@ if ($newStatus !== 'Done' || $allowedNext !== 'Done' || $task['assigned_user_id'
 
 // The WHERE clause repeats the rules, so the update can only affect this
 // owner's task while it is still Assigned.
+// The status change and the notification are saved together (transaction).
+$pdo->beginTransaction();
 $stmt = $pdo->prepare(
     "UPDATE tasks SET status = 'Done'
-      WHERE id = :id AND user_id = :user_id AND status = 'Assigned' AND assigned_user_id IS NOT NULL"
+      WHERE id = :id AND user_id = :user_id AND status = 'Assigned' AND assigned_user_id IS NOT NULL
+        AND is_deleted = 0"
 );
 $stmt->execute(['id' => $taskId, 'user_id' => $currentUser['id']]);
 
 if ($stmt->rowCount() === 1) {
+    // Notify the assigned student that their task is complete.
+    create_notification(
+        $pdo,
+        (int) $task['assigned_user_id'],
+        'task_completed',
+        'Task marked as completed',
+        'The task "' . $task['title'] . '" has been marked as completed by ' . $currentUser['full_name'] . '. Thank you for your help!',
+        $taskId,
+        null,
+        'tasks/details.php?id=' . $taskId
+    );
+    $pdo->commit();
     set_flash('success', 'Task marked as Done. Thank you, ' . $task['assigned_name'] . ', for completing it!');
 } else {
+    $pdo->rollBack();
     set_flash('error', 'The task status could not be changed. Please try again.');
 }
 redirect('tasks/details.php?id=' . $taskId);

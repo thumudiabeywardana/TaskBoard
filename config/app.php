@@ -32,6 +32,16 @@ const TASK_CATEGORIES = [
 const TASK_STATUSES        = ['Open', 'Assigned', 'Done'];
 const APPLICATION_STATUSES = ['Pending', 'Accepted', 'Rejected'];
 
+// Reasons an admin can choose when removing a task (Manage Tasks).
+// Used to build the <select> AND to validate the submitted reason on the server.
+const TASK_REMOVAL_REASONS = [
+    'Irrelevant content',
+    'Inappropriate content',
+    'Duplicate task',
+    'Spam',
+    'Other',
+];
+
 // The task workflow: Open -> Assigned -> Done.
 // Each status maps to the ONLY status it may change to next. Anything else
 // (going backwards, skipping a step, changing a Done task) is refused.

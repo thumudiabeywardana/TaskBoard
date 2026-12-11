@@ -4,9 +4,10 @@ document.addEventListener('DOMContentLoaded', function () {
     setUpPasswordToggles();
     setUpFormValidation();
     setUpSidebar();
-    setUpUserMenu();
+    setUpDropdowns();
     setUpConfirmations();
     setUpAutoSubmitFilters();
+    setUpRemoveTaskDialog();
 });
 
 
@@ -49,15 +50,67 @@ function setUpSidebar() {
 }
 
 
-function setUpUserMenu() {
-    var menu = document.querySelector('.user-menu');
-    if (!menu) return;
+/**
+ * The notification bell and the avatar menu are <details> elements, which
+ * open and close by themselves. This only adds: opening one closes the
+ * other, and clicking elsewhere or pressing Escape closes them.
+ */
+function setUpDropdowns() {
+    var dropdowns = document.querySelectorAll('details.dropdown');
+    if (!dropdowns.length) return;
 
+    dropdowns.forEach(function (dropdown) {
+        dropdown.addEventListener('toggle', function () {
+            if (!dropdown.open) return;
+            dropdowns.forEach(function (other) {
+                if (other !== dropdown) other.open = false;
+            });
+        });
+    });
     document.addEventListener('click', function (event) {
-        if (menu.open && !menu.contains(event.target)) menu.open = false;
+        dropdowns.forEach(function (dropdown) {
+            if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+        });
     });
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') menu.open = false;
+        if (event.key !== 'Escape') return;
+        dropdowns.forEach(function (dropdown) { dropdown.open = false; });
+    });
+}
+
+/**
+ * Admin "Remove" buttons (data-remove-task="<id>") open the confirmation
+ * dialog from includes/remove_task_dialog.php instead of following their
+ * link, and fill in the task id and title. The server checks everything
+ * again in admin/remove_task.php.
+ * Without JavaScript (or a browser without <dialog>), the link opens the
+ * admin task page, which has the same form.
+ */
+function setUpRemoveTaskDialog() {
+    var dialog = document.getElementById('remove-task-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    var idField    = dialog.querySelector('[data-remove-field="task_id"]');
+    var titleField = dialog.querySelector('[data-remove-field="title"]');
+    var form       = dialog.querySelector('form');
+
+    document.querySelectorAll('[data-remove-task]').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            form.reset();
+            idField.value = button.dataset.removeTask;
+            titleField.textContent = button.dataset.taskTitle;
+            dialog.showModal();
+            dialog.querySelector('select').focus();
+        });
+    });
+
+    dialog.querySelectorAll('[data-dialog-close]').forEach(function (button) {
+        button.addEventListener('click', function () { dialog.close(); });
+    });
+    // Clicking the dark backdrop (outside the box) also closes it.
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) dialog.close();
     });
 }
 

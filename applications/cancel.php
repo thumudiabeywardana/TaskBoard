@@ -25,13 +25,15 @@ if ($applicationId === false) {
 // The WHERE clause contains all the rules: this application, sent by YOU,
 // still Pending. If any rule fails, no row matches and nothing is deleted.
 $stmt = $pdo->prepare(
-    "DELETE FROM applications WHERE id = :id AND applicant_id = :user_id AND status = 'Pending'"
+    "DELETE a FROM applications a
+       JOIN tasks t ON t.id = a.task_id
+      WHERE a.id = :id AND a.applicant_id = :user_id AND a.status = 'Pending' AND t.is_deleted = 0"
 );
 $stmt->execute(['id' => $applicationId, 'user_id' => $currentUser['id']]);
 
 if ($stmt->rowCount() === 1) {
-    set_flash('success', 'Your application has been cancelled.');
+    set_flash('success', 'Your application has been withdrawn.');
 } else {
-    set_flash('error', 'This application cannot be cancelled. Only your own pending applications can be cancelled.');
+    set_flash('error', 'This application cannot be withdrawn. Only your own pending applications for active tasks can be withdrawn.');
 }
 redirect('applications/my_applications.php');

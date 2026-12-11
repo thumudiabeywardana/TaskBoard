@@ -10,6 +10,14 @@
  *   3. every other Pending application for the task -> 'Rejected'
  *
  * REJECT only changes one application -> 'Rejected'. The task stays Open.
+ *
+ * NOTIFICATIONS (saved in the same transaction):
+ *   - accepted applicant: ONE notification "Your application has been accepted",
+ *     which also says they are now assigned. Accepting and assigning happen in
+ *     the same transaction, so a separate "assigned" notification would only
+ *     be a duplicate.
+ *   - every applicant rejected (by hand, or automatically because someone
+ *     else was accepted): "Your application has been rejected".
  */
 
 require_once __DIR__ . '/../includes/auth_check.php';
@@ -47,7 +55,7 @@ try {
     // Lock the task row (FOR UPDATE) until COMMIT. If the owner double-clicks
     // or two requests arrive together, the second one waits here and then
     // sees the task is no longer Open, so two people can never be assigned.
-    $stmt = $pdo->prepare('SELECT user_id, status FROM tasks WHERE id = :id FOR UPDATE');
+    $stmt = $pdo->prepare('SELECT user_id, title, status, is_deleted FROM tasks WHERE id = :id FOR UPDATE');
     $stmt->execute(['id' => $taskId]);
     $task = $stmt->fetch();
 
@@ -62,8 +70,9 @@ try {
     $isOwner = $task !== false && (int) $task['user_id'] === $userId;
 
     $error = null;
-    if ($task === false || $application === false) {
-        $error = 'That application could not be found.';
+    if ($task === false || $application === false || (int) $task['is_deleted'] === 1) {
+        // A task removed by an admin can no longer be assigned.
+        $error = 'That application could not be found, or its task has been removed.';
     } elseif (!$isOwner) {
         $error = 'You can only review applications for tasks that you posted.';
     } elseif ($task['status'] !== 'Open') {
@@ -79,6 +88,14 @@ try {
     }
 
     if ($decision === 'accept') {
+        // Who else is still waiting? (They are rejected in step 3 and notified.)
+        $stmt = $pdo->prepare(
+            "SELECT id, applicant_id FROM applications
+              WHERE task_id = :task_id AND status = 'Pending' AND id <> :id"
+        );
+        $stmt->execute(['task_id' => $taskId, 'id' => $applicationId]);
+        $otherPendingApplications = $stmt->fetchAll();
+
         // 1. Accept this application.
         $stmt = $pdo->prepare("UPDATE applications SET status = 'Accepted' WHERE id = :id");
         $stmt->execute(['id' => $applicationId]);
@@ -97,7 +114,33 @@ try {
         $stmt->execute(['task_id' => $taskId, 'id' => $applicationId]);
         $autoRejected = $stmt->rowCount();
 
-        $pdo->commit();   // make all three changes permanent together
+        // 4. Notify the accepted applicant (acceptance + assignment in one message).
+        create_notification(
+            $pdo,
+            (int) $application['applicant_id'],
+            'application_accepted',
+            'Your application has been accepted',
+            'Your application for "' . $task['title'] . '" has been accepted. You have been assigned to this task.',
+            $taskId,
+            $applicationId,
+            'tasks/details.php?id=' . $taskId
+        );
+
+        // 5. Notify everyone who was rejected automatically.
+        foreach ($otherPendingApplications as $other) {
+            create_notification(
+                $pdo,
+                (int) $other['applicant_id'],
+                'application_rejected',
+                'Your application has been rejected',
+                'Your application for "' . $task['title'] . '" has been rejected because another applicant was selected.',
+                $taskId,
+                (int) $other['id'],
+                'applications/my_applications.php'
+            );
+        }
+
+        $pdo->commit();   // make all the changes (and notifications) permanent together
 
         $message = 'Application accepted. The task is now assigned.';
         if ($autoRejected > 0) {
@@ -107,6 +150,17 @@ try {
     } else {
         $stmt = $pdo->prepare("UPDATE applications SET status = 'Rejected' WHERE id = :id");
         $stmt->execute(['id' => $applicationId]);
+
+        create_notification(
+            $pdo,
+            (int) $application['applicant_id'],
+            'application_rejected',
+            'Your application has been rejected',
+            'Your application for "' . $task['title'] . '" has been rejected.',
+            $taskId,
+            $applicationId,
+            'applications/my_applications.php'
+        );
 
         $pdo->commit();
         set_flash('success', 'Application rejected. The task is still open for other applicants.');

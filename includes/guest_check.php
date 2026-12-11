@@ -7,5 +7,5 @@
 require_once __DIR__ . '/init.php';
 
 if (is_logged_in()) {
-    redirect('dashboard.php');
+    redirect(home_page_for($_SESSION['user_role'] ?? 'student'));
 }

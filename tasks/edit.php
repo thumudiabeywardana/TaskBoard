@@ -61,7 +61,7 @@ if (is_post_request()) {
             "UPDATE tasks
                 SET title = :title, description = :description, category = :category,
                     event_name = :event_name, deadline = :deadline, location = :location, required_skills = :required_skills
-              WHERE id = :id AND user_id = :user_id AND status = 'Open'"
+              WHERE id = :id AND user_id = :user_id AND status = 'Open' AND is_deleted = 0"
         );
         $stmt->execute([
             'title'           => $input['title'],

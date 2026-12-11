@@ -6,4 +6,4 @@
 
 require_once __DIR__ . '/includes/init.php';
 
-redirect(is_logged_in() ? 'dashboard.php' : 'auth/login.php');
+redirect(is_logged_in() ? home_page_for($_SESSION['user_role'] ?? 'student') : 'auth/login.php');

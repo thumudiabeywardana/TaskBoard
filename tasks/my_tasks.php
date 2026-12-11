@@ -21,6 +21,7 @@ $stmt = $pdo->prepare(
        LEFT JOIN applications a ON a.task_id = t.id
        LEFT JOIN users assignee ON assignee.id = t.assigned_user_id
       WHERE t.user_id = :user_id
+        AND t.is_deleted = 0
       GROUP BY t.id
       ORDER BY FIELD(t.status, 'Open', 'Assigned', 'Done'), t.created_at DESC"
 );
@@ -76,7 +77,7 @@ require __DIR__ . '/../includes/header.php';
                                 <span class="cell-sub">Assigned to <?= e($task['assigned_name']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td data-label="Category" class="text-muted"><?= e($task['category']) ?></td>
+                        <td data-label="Category"><?= badge($task['category']) ?></td>
                         <td data-label="Deadline" class="nowrap"><?= e(format_date($task['deadline'])) ?></td>
                         <td data-label="Applications">
                             <span>
@@ -89,24 +90,24 @@ require __DIR__ . '/../includes/header.php';
                         <td data-label="Status"><?= badge($task['status']) ?></td>
                         <td class="actions-col">
                             <div class="table-actions">
-                                <a href="<?= e(url('tasks/details.php?id=' . (int) $task['id'])) ?>" class="action-link">View</a>
-                                <a href="<?= e(url('applications/review.php?task_id=' . (int) $task['id'])) ?>" class="action-link">Review</a>
+                                <a href="<?= e(url('tasks/details.php?id=' . (int) $task['id'])) ?>" class="btn btn-sm btn-secondary">View</a>
+                                <a href="<?= e(url('applications/review.php?task_id=' . (int) $task['id'])) ?>" class="btn btn-sm <?= (int) $task['pending_count'] > 0 ? 'btn-primary' : 'btn-secondary' ?>">Review</a>
                                 <?php if ($task['status'] === 'Assigned'): ?>
                                     <form method="post" action="<?= e(url('tasks/update_status.php')) ?>"
                                           data-confirm="Mark &quot;<?= e($task['title']) ?>&quot; as Done? This cannot be undone.">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="task_id" value="<?= (int) $task['id'] ?>">
                                         <input type="hidden" name="status" value="Done">
-                                        <button type="submit" class="action-link action-success">Mark Done</button>
+                                        <button type="submit" class="btn btn-sm btn-success">Mark Done</button>
                                     </form>
                                 <?php endif; ?>
                                 <?php if ($isOpen): ?>
-                                    <a href="<?= e(url('tasks/edit.php?id=' . (int) $task['id'])) ?>" class="action-link">Edit</a>
+                                    <a href="<?= e(url('tasks/edit.php?id=' . (int) $task['id'])) ?>" class="btn btn-sm btn-secondary">Edit</a>
                                     <form method="post" action="<?= e(url('tasks/delete.php')) ?>"
                                           data-confirm="Delete &quot;<?= e($task['title']) ?>&quot;? This also removes its <?= (int) $task['application_count'] ?> application(s) and cannot be undone.">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="task_id" value="<?= (int) $task['id'] ?>">
-                                        <button type="submit" class="action-link action-danger">Delete</button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                     </form>
                                 <?php endif; ?>
                             </div>

@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/init.php';
 
 if (!is_post_request()) {
     // A plain visit to this URL does nothing harmful: just go back.
-    redirect(is_logged_in() ? 'dashboard.php' : 'auth/login.php');
+    redirect(is_logged_in() ? home_page_for($_SESSION['user_role'] ?? 'student') : 'auth/login.php');
 }
 
 verify_csrf();
