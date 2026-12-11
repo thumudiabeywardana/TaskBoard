@@ -4,7 +4,7 @@
 
 Students post small tasks for faculty activities (posters, slides, event support, technical setup).
 Other students apply, the poster picks one applicant, and the task moves from **Open → Assigned → Done**.
-Admins monitor the platform and remove postings that do not belong on it.
+Admins monitor the platform, remove postings that do not belong on it, and generate activity reports.
 
 Built with native **PHP 8**, **MySQL/MariaDB (PDO)**, **HTML**, **CSS** and **vanilla JavaScript**. No frameworks.
 
@@ -17,23 +17,26 @@ Built with native **PHP 8**, **MySQL/MariaDB (PDO)**, **HTML**, **CSS** and **va
 3. Create the database:
    - **New installation:** open phpMyAdmin → **Import** → choose `database.sql` → **Import**.
      This creates `taskboard_db` with all four tables.
-   - **Existing installation (created before the admin/notification update):** run the migration in section 2.
+   - **Existing installation (created before the admin/notification update):** run the migrations in section 2.
 4. Open <http://localhost/taskboard>.
 5. Create the first admin (section 3).
 
 Database settings are in `config/database.php` (XAMPP default: user `root`, empty password).
 
-## 2. Database migration (existing databases)
+## 2. Database migrations (existing databases)
 
-`database/migrations/001_admin_notifications.sql` updates an existing `taskboard_db` **without deleting any data**:
+Run these **in order** on an existing `taskboard_db`. They update it **without deleting any data**:
 
-| Change | Details |
-|---|---|
-| `users.role` | `ENUM('student','admin')`, default `student`. Every existing account becomes a student. |
-| `tasks.is_deleted`, `deleted_at`, `deleted_by`, `deletion_reason`, `deletion_note` | Removal by an admin (soft delete). |
-| `notifications` table | In-app notifications (section 6). |
+| Migration | Change | Details |
+|---|---|---|
+| `001_admin_notifications.sql` | `users.role` | `ENUM('student','admin')`, default `student`. Every existing account becomes a student. |
+| | `tasks.is_deleted`, `deleted_at`, `deleted_by`, `deletion_reason`, `deletion_note` | Removal by an admin (soft delete). |
+| | `notifications` table | In-app notifications (section 6). |
+| `002_task_completed_at.sql` | `tasks.completed_at` | When the owner marked the task as Done (used by the Completion report). Tasks that are already Done get an estimated date. |
 
-**How to run it in phpMyAdmin:** select `taskboard_db` in the left sidebar → **Import** tab → choose the file → **Import**.
+Both files are in `database/migrations/`.
+
+**How to run one in phpMyAdmin:** select `taskboard_db` in the left sidebar → **Import** tab → choose the file → **Import**.
 (Or open the **SQL** tab, paste the file's contents, and click **Go**.)
 
 It is **safe to run more than once**: every statement uses `IF NOT EXISTS`, so a second run changes nothing.
@@ -75,7 +78,7 @@ Admins log in on the **same login page** as students and are taken to the **Admi
 | Browse, post, edit and delete own Open tasks | ✔ | — |
 | Apply, withdraw a pending application | ✔ | — |
 | Review applications, accept or reject, mark Done | ✔ (own tasks) | — (can see applications, but not decide) |
-| Admin Dashboard, Manage Tasks, Manage Users | — | ✔ |
+| Admin Dashboard, Manage Tasks, Manage Users, Reports | — | ✔ |
 | Remove any student's task (with a reason) | — | ✔ |
 | Notifications, Profile | ✔ | ✔ |
 
@@ -102,6 +105,32 @@ Hiding the admin menu is only for convenience; the server check is what protects
 - **View task** (`admin/view_task.php`) shows the full task (including removed ones) and its applications, read-only.
 - **Manage Users** (`admin/manage_users.php`) is a read-only list of accounts with role, registration date and activity counts,
   plus search and a role filter. Roles are not changed here, so an admin cannot accidentally remove their own access.
+- **Reports** (`admin/reports.php`) generates activity reports for a chosen period (section 5.1).
+
+### 5.1 Reports
+
+The admin picks a **report type** and a **date range** (From / To, or a quick range: Last 7 days, Last 30 days,
+This month, This year, All time). The default is the last 30 days.
+
+| Report | What it shows |
+|---|---|
+| Task summary | Tasks posted in the period, their status today (Open/Assigned/Done/Removed), by category and by event |
+| Application summary | Applications made, Pending/Accepted/Rejected, acceptance rate, by category, full list |
+| Student activity | Per student: tasks posted, applications made and accepted, tasks completed; active vs inactive students |
+| Moderation report | Tasks removed by admins, by reason and by admin, with the admin's note |
+| Completion report | Tasks marked as Done, who completed them, days taken and whether they were finished on time |
+
+Each report shows the period, the admin who generated it and the time, followed by the summary numbers and tables.
+
+**How it works:** every report is built in `includes/reports.php` as one PHP array (summary numbers, tables, notes).
+`admin/reports.php` shows any report from that array, so all five reports use the same layout code.
+
+**Validation and security:**
+- Admins only (`admin_check.php`). Students get 403.
+- Both dates must be real dates (`2026-02-31` is rejected) and From must be on or before To.
+  Invalid input shows an error and falls back to the last 30 days. The report type must be one of the five names.
+- Reports only read data, so they use GET. The dates are passed to MySQL as prepared-statement parameters.
+- Every value is escaped with `e()` before it is shown.
 
 ### Task moderation (soft delete)
 
@@ -162,14 +191,14 @@ Notifications about it keep their text, and `related_task_id` becomes `NULL`, so
 
 ```
 taskboard/
-├── admin/            Admin Dashboard, Manage Tasks, View Task, Manage Users, remove_task.php
+├── admin/            Admin Dashboard, Manage Tasks, View Task, Manage Users, Reports, remove_task.php
 ├── applications/     apply, cancel (withdraw), review, update_status (accept/reject), my_applications
 ├── assets/           css/style.css, css/auth.css, js/script.js, images/
 ├── auth/             login, register, logout
 ├── config/           app.php (settings, categories, removal reasons), database.php (PDO)
-├── database/         migrations/001_admin_notifications.sql, create_admin.php
+├── database/         migrations/001_admin_notifications.sql, 002_task_completed_at.sql, create_admin.php
 ├── includes/         login_check / auth_check / admin_check, header, sidebar, footer,
-│                     functions, csrf, notifications, task_helpers, task_card, remove_task_dialog
+│                     functions, csrf, notifications, reports, task_helpers, task_card, remove_task_dialog
 ├── notifications/    index (list), open, mark_read, mark_all_read
 ├── profile/          profile page (students and admins)
 ├── tasks/            browse, create, details, edit, delete, my_tasks, update_status (Done), removed
@@ -201,5 +230,8 @@ Use three student accounts (A, B, C) and one admin.
    A gets a notification whose **View** button explains the removal. The applications are still in the database
    (`SELECT * FROM applications WHERE task_id = ...`), and the task appears under the **Removed** tab for the admin.
 6. **Notification ownership:** B cannot open or mark A's notifications. Requests with another user's notification id change nothing.
-7. **Regression:** register, log in/out, create/edit/delete a task, search and filter Browse, withdraw a pending application,
+7. **Reports:** as the admin open **Reports**, choose *All time*, and check each of the five tabs.
+   Try `from=2026-02-31` in the URL → an error message and the last 30 days are shown. As a student, open
+   `/taskboard/admin/reports.php` → *Access denied* (403).
+8. **Regression:** register, log in/out, create/edit/delete a task, search and filter Browse, withdraw a pending application,
    reject an application, and update the profile name.

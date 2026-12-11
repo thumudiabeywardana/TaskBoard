@@ -176,7 +176,7 @@ require __DIR__ . '/../includes/header.php';
                 <a href="<?= e(url('admin/manage_tasks.php?status=Open')) ?>" class="quick-action"><?= icon('inbox', 18) ?> Review open tasks</a>
                 <a href="<?= e(url('admin/manage_tasks.php?status=removed')) ?>" class="quick-action"><?= icon('shield', 18) ?> Removed tasks</a>
                 <a href="<?= e(url('admin/manage_users.php')) ?>" class="quick-action"><?= icon('users', 18) ?> Manage users</a>
-                <a href="<?= e(url('notifications/index.php')) ?>" class="quick-action"><?= icon('bell', 18) ?> Notifications</a>
+                <a href="<?= e(url('admin/reports.php')) ?>" class="quick-action"><?= icon('chart', 18) ?> Generate reports</a>
             </div>
         </section>
     </div>

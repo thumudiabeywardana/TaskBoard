@@ -16,6 +16,7 @@ if ($isAdminUser) {
         'admin_dashboard' => ['Dashboard',     'grid',   'admin/dashboard.php'],
         'admin_tasks'     => ['Manage Tasks',  'list',   'admin/manage_tasks.php'],
         'admin_users'     => ['Manage Users',  'users',  'admin/manage_users.php'],
+        'admin_reports'   => ['Reports',       'chart',  'admin/reports.php'],
         'notifications'   => ['Notifications', 'bell',   'notifications/index.php'],
         'profile'         => ['Profile',       'user',   'profile/index.php'],
     ];

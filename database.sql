@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     deadline         DATE         NOT NULL,
     status           ENUM('Open', 'Assigned', 'Done') NOT NULL DEFAULT 'Open',
     assigned_user_id INT          NULL,
+    completed_at     TIMESTAMP    NULL DEFAULT NULL,  -- when the owner marked it Done (used by the Completion report)
     -- Removal by an admin ("soft delete"): the row is kept, only marked as removed.
     is_deleted       TINYINT(1)   NOT NULL DEFAULT 0,
     deleted_at       TIMESTAMP    NULL DEFAULT NULL,
@@ -65,6 +66,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     KEY idx_tasks_deadline         (deadline),         -- speeds up "sort by deadline"
     KEY idx_tasks_is_deleted       (is_deleted),
     KEY idx_tasks_deleted_by       (deleted_by),
+    KEY idx_tasks_completed_at     (completed_at),
 
     -- If a user were ever deleted, their tasks are deleted too.
     CONSTRAINT fk_tasks_user

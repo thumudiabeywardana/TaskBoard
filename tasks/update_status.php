@@ -50,7 +50,7 @@ if ($newStatus !== 'Done' || $allowedNext !== 'Done' || $task['assigned_user_id'
 // The status change and the notification are saved together (transaction).
 $pdo->beginTransaction();
 $stmt = $pdo->prepare(
-    "UPDATE tasks SET status = 'Done'
+    "UPDATE tasks SET status = 'Done', completed_at = NOW()
       WHERE id = :id AND user_id = :user_id AND status = 'Assigned' AND assigned_user_id IS NOT NULL
         AND is_deleted = 0"
 );
